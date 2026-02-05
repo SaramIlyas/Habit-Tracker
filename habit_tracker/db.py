@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 from typing import List
 
-DATABASE_FILE = Path("habits.db")
+DATABASE_FILE = Path(__file__).with_name("habits.db")
 
 
 class DatabaseManager:
@@ -80,6 +80,36 @@ class DatabaseManager:
         cur = self.conn.cursor()
         cur.execute("SELECT 1 FROM habits WHERE id = ?;", (habit_id,))
         return cur.fetchone() is not None
+
+    def update_habit(
+            self,
+            habit_id: int,
+            name: str | None = None,
+            periodicity: str | None = None,
+    ) -> bool:
+        if name is None and periodicity is None:
+            return False
+
+        fields = []
+        params = []
+
+        if name is not None:
+            fields.append("name = ?")
+            params.append(name)
+
+        if periodicity is not None:
+            fields.append("periodicity = ?")
+            params.append(periodicity)
+
+        params.append(habit_id)
+
+        cur = self.conn.cursor()
+        cur.execute(
+            f"UPDATE habits SET {', '.join(fields)} WHERE id = ?",
+            params,
+        )
+        self.conn.commit()
+        return cur.rowcount > 0
 
     def close(self):
         """Closes the database connection."""

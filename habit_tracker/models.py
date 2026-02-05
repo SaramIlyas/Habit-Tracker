@@ -72,5 +72,30 @@ class HabitTracker:
         habits = self.list_habits()
         return next((h for h in habits if h.id == habit_id), None)
 
+    def edit_habit(
+            self,
+            habit_id: int,
+            name: str | None = None,
+            periodicity: str | None = None,
+    ) -> bool:
+        """
+        Edit an existing habit. Returns True if updated, False otherwise.
+        """
+        if name is not None:
+            name = name.strip()
+            if not name:
+                raise ValueError("Name cannot be empty.")
+
+        if periodicity is not None:
+            periodicity = periodicity.strip().lower()
+            if periodicity not in {"daily", "weekly"}:
+                raise ValueError("Periodicity must be 'daily' or 'weekly'.")
+
+        return self.db.update_habit(
+            habit_id=habit_id,
+            name=name,
+            periodicity=periodicity,
+        )
+
     def close(self):
         self.db.close()

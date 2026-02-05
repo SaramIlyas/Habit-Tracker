@@ -181,5 +181,25 @@ def load_fixtures_cmd():
     click.echo(":> Fixtures loaded (5 habits, 4 weeks of data).")
 
 
+@cli.command()
+@click.argument("habit_id", type=int)
+@click.option("--name", default=None, help="New habit name")
+@click.option("--periodicity", default=None, type=click.Choice(["daily", "weekly"]), help="New periodicity")
+def edit(habit_id: int, name: str | None, periodicity: str | None):
+    """Edit an existing habit (name and/or periodicity)."""
+    tracker = HabitTracker()
+
+    try:
+        updated = tracker.edit_habit(habit_id, name=name, periodicity=periodicity)
+    except ValueError as e:
+        click.echo(f"Error: {e}")
+        return
+
+    if updated:
+        click.echo("Habit updated successfully.")
+    else:
+        click.echo("No changes made (habit not found or no options given).")
+
+
 if __name__ == "__main__":
     cli()
